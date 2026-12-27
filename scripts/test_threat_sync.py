@@ -8,6 +8,14 @@ from threat_sync import Bloom, MAX_KEYS, make_keys, normalize_host, url_key
 
 
 class TestThreatSync(unittest.TestCase):
+    def test_root_link_also_covers_its_paths_in_any_input_order(self):
+        # The Android lookup checks the exact host first, never a parent suffix.
+        links = ["https://a.example/login?token=case", "http://A.EXAMPLE/",
+                 "https://sub.a.example/login", "https://bit.ly/", "https://bit.ly/Case"]
+        expected = {"h:a.example", "u:sub.a.example/login", "u:bit.ly/Case"}
+        for order in (links, reversed(links)):
+            self.assertEqual(make_keys([], order), expected)
+
     def test_scope_and_dedup(self):
         keys = make_keys(["A.Example.", "a.example", "bit.ly", "sites.google.com"],
                          ["https://a.example/login", "https://bit.ly/CaseAbC?foo=2#top"])

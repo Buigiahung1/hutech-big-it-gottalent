@@ -70,12 +70,20 @@ def url_key(line):
 
 def make_keys(domains, links):
     hosts = {h for d in domains if (h := normalize_host(d)) and h.removeprefix("www.") not in SHARED}
-    keys = {"h:" + h for h in hosts}
+    paths = set()
     for line in links:
         key = url_key(line)
-        if key and key[2:].partition("/")[0] not in hosts:
-            keys.add(key)
-    return keys
+        if not key:
+            continue
+        if key.startswith("h:"):
+            hosts.add(key[2:])
+        else:
+            paths.add(key)
+    # A root URL can appear after its paths. Mirror ThreatBloom.lookup: only
+    # the exact same host covers a path, never its parent or a shared suffix.
+    return {"h:" + h for h in hosts} | {
+        key for key in paths if key[2:].partition("/")[0] not in hosts
+    }
 
 
 def positions(key):
