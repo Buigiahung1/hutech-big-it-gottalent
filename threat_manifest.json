@@ -1,0 +1,26 @@
+{
+  "version": 1798358992,
+  "timestamp": "2026-12-27T08:09:52Z",
+  "entry_count": 407942,
+  "sha256": "a14e2cb558f3eaf886e6d3d951e2cdbbc723a6d45a8b7cfef86b88e9c413e7ae",
+  "byte_count": 499200,
+  "schema": 1,
+  "probes": 7,
+  "host_count": 396235,
+  "license_url": "https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/LICENSE",
+  "license_sha256": "088f8d3f8adc618f113e07266b477e0065703c770bf2fd92e1258353099e1f61",
+  "sources": [
+    {
+      "url": "https://phish.co.za/latest/phishing-domains-ACTIVE.txt",
+      "sha256": "289639b2e9ed4a35ded59d26bae5837f780966dcb0e73a176d41e18285d0c159",
+      "rows": 393387,
+      "license": "MIT"
+    },
+    {
+      "url": "https://phish.co.za/latest/phishing-links-ACTIVE.txt",
+      "sha256": "864b853ebe7cbd81de97235e909d39e2055247549b73ec91a1ac98a0f2ff7d94",
+      "rows": 60661,
+      "license": "MIT"
+    }
+  ]
+}
