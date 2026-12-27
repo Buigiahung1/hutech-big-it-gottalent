@@ -1,0 +1,32 @@
+<resources>
+    <string name="switch_dark">Chuyển sang giao diện tối</string>
+    <string name="paste_too_long">Tin quá dài, chưa kiểm tra. Hãy chia thành các phần tối đa 4.096 ký tự.</string>
+    <string name="switch_light">Chuyển sang giao diện sáng</string>
+    <string name="skip_guide">Bỏ qua</string>
+    <string name="guide_back">Trước</string>
+    <string name="guide_count">Bước %1$d / %2$d</string>
+    <string name="v3_help">Hướng dẫn sử dụng</string>
+    <string name="v3_next">Tiếp</string>
+    <string name="v3_done">Đã hiểu</string>
+    <string name="v3_periodic">Cập nhật định kỳ</string>
+    <string name="app_label">AntiScam UTH 1.4</string>
+    <string name="check_label">Kiểm tra bằng AntiScam UTH 1.4</string>
+    <string name="listener_label">AntiScam UTH 1.4 • Bảo vệ Zalo</string>
+    <string name="scan_timeout">Quá thời gian kiểm tra. Không mở tệp khi chưa xác minh.</string>
+    <string name="scan_close">Đóng</string>
+    <string name="scan_permission">Không có quyền tạm thời đọc tệp. Hãy chọn lại tệp trong AntiScam.</string>
+    <string name="stranger_service">AntiScam UTH · Nhắc khi gặp người lạ</string>
+    <string name="stranger_description">Khi bạn đồng ý trong AntiScam, dịch vụ dùng mã nút giao diện Zalo để nhắc bạn khi mở chat có dấu hiệu chưa kết bạn. Không đọc nội dung tin, không tự bấm, không lưu hoặc gửi dữ liệu màn hình.</string>
+    <string name="stranger_warning">Chưa kết bạn? Hãy cẩn thận!\nKhông gửi mã OTP hay chuyển tiền. Hãy hỏi người thân trước.</string>
+    <string name="same_sender">"Cùng người gửi · Mỗi dòng một tin"</string>
+    <string name="check_now">"Kiểm tra ngay"</string>
+    <string name="close_clear">"Xóa và đóng"</string>
+    <string name="invalid_share">"Không nhận được văn bản hợp lệ hoặc quá dài. Chọn phần tin ngắn hơn."</string>
+    <string name="length_error">"Chọn từ 1 đến 4.096 ký tự."</string>
+    <string name="line_limit">"Tối đa 8 tin cho mỗi lần kiểm tra."</string>
+    <string name="checking_local">"Đang kiểm tra trên máy…"</string>
+    <string name="header_name">AntiScam UTH</string>
+    <string name="checking_account">"Đang kiểm tra…"</string>
+    <string name="forensic_report">Báo cáo pháp y</string>
+    <string name="save_evidence">Xuất báo cáo JSON</string>
+</resources>

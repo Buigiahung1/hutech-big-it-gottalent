@@ -1,0 +1,4 @@
+<resources>
+    <string name="overlay_guard_name">AntiScam UTH · Cảnh báo cửa sổ phủ</string>
+    <string name="overlay_guard_description">Khi bạn đồng ý trong AntiScam, kiểm tra mã ứng dụng, loại, vị trí và lớp cửa sổ để nhắc khi cửa sổ bên ngoài che ứng dụng được hỗ trợ. Không đọc văn bản, OTP hoặc tự bấm. Không lưu hay gửi dữ liệu màn hình.</string>
+</resources>

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.jar binary
+*.bat text eol=crlf
+*.png binary
+*.ttf binary
+*.bin binary
+*.traineddata binary
+*.fixture binary
+/zalo-app/src/main/assets/threat_license.txt -text

@@ -1,0 +1,69 @@
+﻿<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <queries>
+        <package android:name="com.zing.zalo" />
+        <provider android:authorities="com.google.android.gms.fonts" />
+    </queries>
+    <application android:name=".SecurityApplication" android:label="@string/app_label" android:icon="@drawable/uth_launcher"
+        android:usesCleartextTraffic="false" android:allowBackup="false" android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules" android:theme="@style/UthLaunch">
+        <provider xmlns:tools="http://schemas.android.com/tools" android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge">
+            <meta-data android:name="androidx.work.WorkManagerInitializer" tools:node="remove" />
+        </provider>
+        <activity android:name=".ReportActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity android:name=".MainActivity" android:launchMode="singleTask" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".AttachmentActivity" android:label="Quét ảnh, QR hoặc tệp bằng AntiScam"
+            android:exported="true" android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="" android:allowTaskReparenting="false">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="text/csv" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".CheckActivity" android:label="@string/check_label"
+            android:exported="true" android:excludeFromRecents="true" android:documentLaunchMode="never"
+            android:allowTaskReparenting="false" android:taskAffinity="" android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <service android:name=".BulletinJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service android:name=".OverlayGuardService" android:exported="true"
+            android:label="@string/overlay_guard_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/overlay_guard" />
+        </service>
+        <service android:name=".StrangerReminderService"
+            android:label="@string/stranger_service" android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/stranger_reminder" />
+        </service>
+        <service android:name=".platform.inbox.ZaloListener"
+            android:label="@string/listener_label" android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
+    </application>
+</manifest>

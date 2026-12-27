@@ -1,0 +1,4 @@
+<resources>
+    <item type="drawable" name="bca_scenarios">@drawable/uth_brand</item>
+    <item type="drawable" name="bca_masthead">@drawable/uth_brand</item>
+</resources>

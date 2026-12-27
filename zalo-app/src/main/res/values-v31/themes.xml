@@ -1,0 +1,7 @@
+﻿<resources>
+    <style name="UthLaunch" parent="UthDay">
+        <item name="android:windowSplashScreenBackground">#0F294A</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/uth_launcher</item>
+        <item name="android:windowBackground">#0F294A</item>
+    </style>
+</resources>

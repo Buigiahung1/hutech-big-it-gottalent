@@ -1,0 +1,61 @@
+name: Publish offline threat indicators
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: threat-feed-v19
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Never execute user-edited branches with the publishing token.
+    if: github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          sparse-checkout: |
+            scripts
+            zalo-app/src/main/assets/threat_license.txt
+          sparse-checkout-cone-mode: false
+      - name: Verify MIT attribution and compile Phishing.Database ACTIVE lists
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_threat_sync.py
+          python3 -B scripts/threat_sync.py --out "$RUNNER_TEMP/feed"
+          cd "$RUNNER_TEMP/feed"
+          test "$(stat -c %s threat_bloom.bin)" -lt 500000
+          python3 -c 'import json; m=json.load(open("threat_manifest.json")); print(m["sha256"], " threat_bloom.bin"); print(m["license_sha256"], " threat_license.txt")' | tr -d '\r' | sha256sum --check -
+      - name: Commit the three public files as one snapshot without force-pushing
+        run: |
+          set -euo pipefail
+          branch=threat-feed-v19
+          dir="$RUNNER_TEMP/feed"
+          export GIT_AUTHOR_NAME='github-actions[bot]'
+          export GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          parents=()
+          remote="$(git ls-remote --heads origin "refs/heads/$branch")"
+          if [[ -n "$remote" ]]; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            old="$(git rev-parse FETCH_HEAD)"
+            parents=(-p "$old")
+            if [[ "$(git rev-parse "$old:threat_bloom.bin")" == "$(git hash-object "$dir/threat_bloom.bin")" ]] &&
+               [[ "$(git rev-parse "$old:threat_license.txt")" == "$(git hash-object "$dir/threat_license.txt")" ]]; then
+              echo "No change in indicators or attribution."
+              exit 0
+            fi
+          fi
+          tree="$(
+            for file in threat_bloom.bin threat_manifest.json threat_license.txt; do
+              printf '100644 blob %s\t%s\n' "$(git hash-object -w "$dir/$file")" "$file"
+            done | git mktree
+          )"
+          commit="$(git commit-tree "$tree" "${parents[@]}" -m 'Refresh offline phishing indicators')"
+          git push origin "$commit:refs/heads/$branch"

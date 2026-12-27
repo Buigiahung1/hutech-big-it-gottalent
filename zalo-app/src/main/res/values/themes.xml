@@ -1,0 +1,26 @@
+﻿<resources>
+    <style name="UthDay" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:colorAccent">#0F766E</item>
+        <item name="android:colorPrimary">#0F294A</item>
+        <item name="android:windowBackground">#F8FAFC</item>
+        <item name="android:colorBackground">#F8FAFC</item>
+        <item name="android:colorBackgroundFloating">#FFFFFF</item>
+        <item name="android:textColorPrimary">#0F294A</item>
+        <item name="android:textColorSecondary">#475569</item>
+    </style>
+    <style name="UthNight" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">@font/be_vietnam_pro</item>
+        <item name="android:colorAccent">#5EEAD4</item>
+        <item name="android:colorPrimary">#0F294A</item>
+        <item name="android:windowBackground">#0F172A</item>
+        <item name="android:colorBackground">#0F172A</item>
+        <item name="android:colorBackgroundFloating">#1E293B</item>
+        <item name="android:textColorPrimary">#F8FAFC</item>
+        <item name="android:textColorSecondary">#CBD5E1</item>
+    </style>
+    <style name="UthLaunch" parent="UthDay">
+        <item name="android:windowBackground">#0F294A</item>
+        <item name="android:statusBarColor">#0F294A</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_label">AntiScam UTH</string>
+    <string name="check_label">Kiểm tra bằng AntiScam UTH</string>
+    <string name="listener_label">AntiScam UTH • Bảo vệ Zalo</string>
+    <string name="stranger_service">AntiScam UTH • Cảnh báo người lạ</string>
+</resources>
