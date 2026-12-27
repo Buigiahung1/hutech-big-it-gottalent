@@ -92,3 +92,38 @@ Các SHA-256 dưới đây định danh bằng chứng gốc lưu riêng, không
 | Báo cáo chia nhóm | `d60c8d779e83eb1fc8f1f7e28b0002a05fcf7d6d9701ce2c0afde3597682912c` |
 | Manifest Golden QR | `5c72d238678235e4395b03ad319a4a4b988e920cc6f12dde721c5a828fb7ad0b` |
 | Manifest Golden URL | `bad237dd62c80484e80d722c737b49fd3b6dfcda21a8f6ab452959c3d3ef188b` |
+
+## Nghiệm thu QA33
+
+APK thực địa **1.9.0 (19)** · SHA-256 `1e9d37caf59f286f68e5caa45dab7bf68487d9587a2e08800ab7f88f36404eda`. Không công bố khóa ký hoặc APK. Trong 15 tệp dữ liệu và mô hình so với QA32, chỉ nội dung manifest thay đổi. Không train hoặc chấm lại trên Golden Test.
+
+| Môi trường | Phép kiểm | Kết quả |
+|---|---|---|
+| Mã công khai | Xuất cây Git sạch; tải ZXing và Tesseract4Android theo checksum, không nạp gói model riêng | Build Debug, Lint Debug sạch, 7/7 test Bloom và bảo mật |
+| Máy phát triển, đủ tài nguyên riêng | Gradle 8.11.1, JDK 17, SDK 36 | Debug 183/183, Release 180/180; không bỏ qua, Lint sạch cả hai. Vẫn có cảnh báo trình biên dịch Kotlin |
+| GitHub Actions | [Lần 1](https://github.com/Buigiahung1/hutech-big-it-gottalent/actions/runs/52079401610) và [lần 2](https://github.com/Buigiahung1/hutech-big-it-gottalent/actions/runs/52079906398) | Đều thành công. HTTP 200 và SHA-256 khớp sau khi bộ nhớ đệm Raw làm mới |
+| Vivo V2116, Android 13 | Cập nhật đúng gói debug, kiểm chứng chứng thư APK v2 và SHA-256 sau cài. Bấm “Kiểm tra cập nhật ngay” khi cùng SHA | “Đã có bản mới nhất”. Không ghi đè tệp đồng nhất |
+| AVD Android 15, APK thực địa | Đồng bộ thực với GitHub, khác SHA; khởi động lại tiến trình | “Cập nhật thành công”, SHA đúng, lần sau “Đã có bản mới nhất”. Test riêng: phát hiện hỏng tệp và dùng lại bản đi kèm |
+
+### Tái kiểm tra đường truyền OTA
+
+Kiểm tra riêng hai tệp từ GitHub, không mở liên kết trong các nguồn đầu vào. Đoạn PowerShell sau dùng tệp tạm riêng, không ghi vào ứng dụng.
+
+```powershell
+$base = 'https://raw.githubusercontent.com/Buigiahung1/hutech-big-it-gottalent/threat-feed-v19'
+$file = [System.IO.Path]::GetTempFileName()
+try {
+    $manifest = Invoke-RestMethod "$base/threat_manifest.json"
+    Invoke-WebRequest "$base/threat_bloom.bin" -OutFile $file -UseBasicParsing
+    $hash = (Get-FileHash $file -Algorithm SHA256).Hash
+    $size = (Get-Item $file).Length
+    if ($hash -ne $manifest.sha256 -or $size -ne $manifest.byte_count -or $size -ne 499200) {
+        throw 'Không sử dụng tệp: dữ liệu chưa đồng nhất'
+    }
+    $manifest | Select-Object version, timestamp, entry_count, sha256
+} finally {
+    Remove-Item -LiteralPath $file
+}
+```
+
+Bản [đóng băng để đối chiếu](https://github.com/Buigiahung1/hutech-big-it-gottalent/tree/ebeed69c019edc3e05da6bf05abda467fb47553e) có SHA-256 `6856690d7e578fef0765d0f0cdca0d424f3235f9369523db0d8946f1d7384a96`. Cùng đầu vào, 822 khóa đường dẫn đã được bao phủ bởi đúng máy chủ được loại bỏ: 407.942 → 407.120 khóa, vẫn bao phủ toàn bộ khóa cũ theo quy tắc tra cứu host trước. Không mở rộng sang miền con. Lần chạy tiếp theo có thể khác; đối chiếu SHA trong manifest cùng đợt. HTTP 200 không đủ để xác nhận phiên bản. Nếu hai tệp cập nhật lệch thời điểm do cache, giữ bản cũ và thử lại sau.

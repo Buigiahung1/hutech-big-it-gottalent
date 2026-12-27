@@ -7,6 +7,8 @@
 
 ## V19 · Bản dùng trên Vivo V2116 | 27/12/2026
 
+**Cách chứng minh cập nhật thật.** Mở [Actions](https://github.com/Buigiahung1/hutech-big-it-gottalent/actions/workflows/daily_threat_sync.yml) và [manifest](https://raw.githubusercontent.com/Buigiahung1/hutech-big-it-gottalent/threat-feed-v19/threat_manifest.json). Đối chiếu phiên bản, SHA-256 và trạng thái trên máy với [bảng nghiệm thu QA33](BENCHMARKS.md#nghiệm-thu-qa33). Nếu đã mới nhất, không xóa dữ liệu để ép tải. Có thể có độ trễ bộ nhớ đệm. Cập nhật chỉ báo không có nghĩa là train lại AI.
+
 **QA33 · 1.9.0 (19).** [Nhánh OTA](https://github.com/Buigiahung1/hutech-big-it-gottalent/tree/threat-feed-v19) · [Kết quả QA31 và giới hạn](BENCHMARKS.md) · [Hồ sơ cài đặt](PROJECT_HANDOFF.md). Không nhập dữ liệu cá nhân khi trình diễn.
 
 **Thông điệp 20 giây.** “AntiScam UTH giúp người dùng dừng lại trước khi chuyển tiền, gửi OTP hay mở tệp đáng ngờ. Máy tự phân tích nội dung được Android cho phép, kể cả khi mất mạng. Khi cảnh báo, người dùng có thể xem lý do và xuất báo cáo. Không có cảnh báo không đồng nghĩa với an toàn.”

@@ -8,6 +8,8 @@
 
 > **Phân tích 100% trên thiết bị, dùng được khi mất mạng.** Không cần máy chủ suy luận, API trả phí hay tài khoản Zalo để đăng nhập AntiScam. Cập nhật chỉ báo, lấy tin từ Bộ Công an và mở bài gốc cần Internet. Việc nhận tin Zalo vẫn phụ thuộc vào kết nối của Zalo và cách Android phân phối thông báo.
 
+**Nghiệm thu 27/12/2026 · QA33.** Bản công khai build được khi không có tài nguyên riêng. Bản cài Vivo giữ nguyên hai model thực địa. [Bảng nghiệm thu](docs/BENCHMARKS.md#nghiệm-thu-qa33) phân biệt kiểm thử trên mã công khai, máy ảo và điện thoại thật.
+
 ## Kiến trúc
 
 ```mermaid
