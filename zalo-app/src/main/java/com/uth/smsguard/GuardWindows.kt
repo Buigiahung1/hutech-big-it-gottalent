@@ -11,8 +11,34 @@ import android.os.Build
 import android.view.Window
 
 internal object GuardWindows {
+    private const val SECURE = android.view.WindowManager.LayoutParams.FLAG_SECURE
+    private val windows = java.util.WeakHashMap<Window, Boolean>()
+    private val banners = java.util.WeakHashMap<android.view.View, android.view.WindowManager>()
+    private fun prefs(c:Context) = c.getSharedPreferences("privacy_screen", Context.MODE_PRIVATE)
+    fun enabled(c:Context) = prefs(c).getBoolean("enabled", true)
+    private fun applyFlag(window:Window, on:Boolean) {
+        if(on) window.addFlags(SECURE) else window.clearFlags(SECURE)
+    }
+    fun setEnabled(c:Context, on:Boolean) {
+        prefs(c).edit().putBoolean("enabled", on).apply()
+        windows.keys.toList().forEach { applyFlag(it, on) }
+        banners.entries.toList().forEach { (view, manager) ->
+            if(view.isAttachedToWindow) {
+                val params = view.layoutParams as android.view.WindowManager.LayoutParams
+                params.flags = if(on) params.flags or SECURE else params.flags and SECURE.inv()
+                manager.updateViewLayout(view, params)
+            }
+        }
+    }
+    fun attachBanner(view:android.view.View, manager:android.view.WindowManager, params:android.view.WindowManager.LayoutParams) {
+        if(enabled(view.context)) params.flags = params.flags or SECURE
+        manager.addView(view, params)
+        banners[view] = manager
+    }
     fun protect(activity:Activity)=protect(activity.window)
     fun protect(window:Window) {
+        windows[window] = true
+        applyFlag(window, enabled(window.context))
         window.decorView.filterTouchesWhenObscured=true
         if(Build.VERSION.SDK_INT>=31){
             try { window.setHideOverlayWindows(true) }
@@ -20,6 +46,12 @@ internal object GuardWindows {
         }
     }
 }
+
+internal fun android.app.AlertDialog.Builder.showShielded():android.app.AlertDialog =
+    create().also { dialog ->
+        dialog.window?.let(GuardWindows::protect)
+        dialog.show()
+    }
 
 internal object GuardNotice {
     private const val CHANNEL="uth_guard_v19"

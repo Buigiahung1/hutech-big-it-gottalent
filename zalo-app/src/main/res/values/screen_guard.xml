@@ -1,0 +1,5 @@
+<resources>
+  <string name="screen_guard_on">Bật: chặn chụp và quay màn hình ứng dụng.</string>
+  <string name="screen_guard_off">Trình diễn: nội dung có thể xuất hiện trong ảnh và video.</string>
+  <string name="screen_guard_title">Chống chụp &amp; quay màn hình (Screen Guard)</string>
+</resources>

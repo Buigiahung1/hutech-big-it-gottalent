@@ -308,7 +308,7 @@ internal class AccountScreen(private val host:Activity, private val accounts:Acc
             .setCancelable(false)
             .setPositiveButton("Đã lưu"){_,_->onSaved()}
             .create()
-        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.window?.let(GuardWindows::protect)
         dialog.show()
     }
 
@@ -323,7 +323,7 @@ internal class AccountScreen(private val host:Activity, private val accounts:Acc
             .setNegativeButton("Hủy",null)
             .setPositiveButton("Tạo mã",null)
             .create()
-        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.window?.let(GuardWindows::protect)
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { button->
             if(busy)return@setOnClickListener

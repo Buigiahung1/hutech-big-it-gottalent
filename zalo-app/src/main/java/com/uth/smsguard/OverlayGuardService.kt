@@ -64,7 +64,7 @@ class OverlayGuardService:AccessibilityService() {
                 dialog.setPositiveButton("Đồng ý · Trợ năng"){_,_->open(c);if(bound.get()!=null)c.recreate()}
                 if(active)dialog.setNeutralButton("Hủy yêu cầu"){_,_->off(c);c.recreate()}
             }
-            dialog.show().window?.let { GuardWindows.protect(it) }
+            dialog.showShielded()
         }
     }
 

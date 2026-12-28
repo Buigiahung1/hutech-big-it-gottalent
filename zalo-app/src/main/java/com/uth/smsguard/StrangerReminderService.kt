@@ -112,7 +112,7 @@ class StrangerReminderService:AccessibilityService() {
             background=GradientDrawable().apply{cornerRadius=10*dp;setColor(Color.rgb(185,28,28))}
         }
         val flags=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_SECURE
+            WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         val params=WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             flags,PixelFormat.TRANSLUCENT).apply {
@@ -120,7 +120,7 @@ class StrangerReminderService:AccessibilityService() {
             y=(100*dp).toInt()
         }
         val wm=getSystemService(WindowManager::class.java) ?: return
-        wm.addView(view,params)
+        GuardWindows.attachBanner(view,wm,params)
         banner=view
         val preferred=if(android.os.Build.VERSION.SDK_INT>=29)
             getSystemService(AccessibilityManager::class.java)?.getRecommendedTimeoutMillis(

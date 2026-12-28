@@ -43,7 +43,6 @@ class ReportActivity:Activity(){
         AppColors.applyTo(this)
         super.onCreate(state)
         GuardWindows.protect(this)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val payload=intent.getStringExtra("record")
         if(!Accounts.local(this).active() || payload.isNullOrBlank() || payload.length>8192){
             finish();return

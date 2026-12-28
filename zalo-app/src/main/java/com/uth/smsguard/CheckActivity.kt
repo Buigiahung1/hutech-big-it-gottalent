@@ -50,7 +50,6 @@ class CheckActivity:Activity(){
             finish()
             return
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val shared=intent.action==Intent.ACTION_SEND || intent.action==Intent.ACTION_PROCESS_TEXT
         val input=source()
         linkInput.useSnapshot()

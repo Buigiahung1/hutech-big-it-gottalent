@@ -1,4 +1,4 @@
-﻿@file:Suppress("DEPRECATION")
+@file:Suppress("DEPRECATION")
 package com.uth.smsguard
 
 import android.Manifest
@@ -136,7 +136,6 @@ class MainActivity: Activity() {
         AppColors.applyTo(this)
         super.onCreate(state)
         GuardWindows.protect(this)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         window.navigationBarColor=colors.card
         page=(state?.getInt("page") ?: if(intent.getBooleanExtra("history",false))1 else 0).coerceIn(0,4)
         val root=stack().apply{setBackgroundColor(paper)}
@@ -327,7 +326,7 @@ class MainActivity: Activity() {
         val dialog=AlertDialog.Builder(this).setView(ScrollView(this).apply{addView(panel,full,wrap)}).create()
         guideWindow=dialog
         dialog.window?.apply {
-            addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            GuardWindows.protect(this)
             setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
         }
         fun dismissGuide(){
@@ -485,7 +484,7 @@ class MainActivity: Activity() {
                     .setMessage("Bật Báo tin nhắn mới, kiểm tra chuông cuộc trò chuyện và để Zalo ở nền. Nếu thông báo không có nội dung, hãy dán hoặc chia sẻ văn bản vào AntiScam.")
                     .setPositiveButton("Mở Zalo"){_,_->zaloPreferences()}
                     .setNeutralButton("Kênh Android"){_,_->notificationSettings(zaloPackage)}
-                    .setNegativeButton("Đóng",null).show()
+                    .setNegativeButton("Đóng",null).showShielded()
             }
             if(on)row("Tắt bảo vệ",R.drawable.v3_mute,danger,true){StrangerReminderService.setConsent(c,false);monitor.update(c,false);draw()}
         }
@@ -509,7 +508,7 @@ class MainActivity: Activity() {
             .setMessage("Chỉ ghi số đếm trong phiên. Nếu bạn chưa xác minh, hãy bỏ qua.")
             .setPositiveButton("Cần"){_,_->if(!monitor.mark(target,true))toast("Lượt đã thay đổi. Vui lòng xem lại.")}
             .setNegativeButton("Không cần"){_,_->if(!monitor.mark(target,false))toast("Lượt đã thay đổi. Vui lòng xem lại.")}
-            .setNeutralButton("Bỏ qua",null).show()
+            .setNeutralButton("Bỏ qua",null).showShielded()
     }
     private fun LinearLayout.report(e:Evidence){
         line(e.summary(),14,muted,false,8)
@@ -566,7 +565,7 @@ class MainActivity: Activity() {
             addView(smallAction("Xóa",R.drawable.v3_trash,red){
                 AlertDialog.Builder(this@MainActivity).setTitle("Xóa lịch sử phiên?")
                     .setMessage("Chỉ xóa cảnh báo trong AntiScam, không xóa tin Zalo.")
-                    .setNegativeButton("Hủy",null).setPositiveButton("Xóa"){_,_->monitor.clearHistory(this@MainActivity)}.show()
+                    .setNegativeButton("Hủy",null).setPositiveButton("Xóa"){_,_->monitor.clearHistory(this@MainActivity)}.showShielded()
             })
         }
         attach(heading,5)
@@ -601,7 +600,7 @@ class MainActivity: Activity() {
                     AlertDialog.Builder(c).setTitle("Thử với một người bạn")
                         .setMessage("Chọn một cuộc chat đã im hơn 2 phút. Sau khi bấm Bắt đầu, nhờ người ấy gửi 3 tin mẫu hiển thị trên máy bạn. Để Zalo ở nền. Không gửi thông tin riêng tư.")
                         .setNegativeButton("Để sau",null)
-                        .setPositiveButton("Bắt đầu"){_,_->monitor.startField();draw()}.show()
+                        .setPositiveButton("Bắt đầu"){_,_->monitor.startField();draw()}.showShielded()
                 }
             }
             return
@@ -720,7 +719,7 @@ class MainActivity: Activity() {
                 AlertDialog.Builder(c).setTitle("Đồng bộ SMS đến?")
                     .setMessage("Đọc tin đến để phân nhóm trên máy. Chỉ hiện giờ và nhãn. Không lưu nội dung. Nhãn sửa mất khi đóng. Spam không đồng nghĩa với lừa đảo. Nếu vừa cấp quyền, bấm đồng bộ lại.")
                     .setPositiveButton("Đồng bộ"){_,_->inboxSync.start()}
-                    .setNegativeButton("Hủy",null).show()
+                    .setNegativeButton("Hủy",null).showShielded()
             }
         }
     }
@@ -780,7 +779,7 @@ class MainActivity: Activity() {
                             .setPositiveButton("Đồng ý"){_,_->
                                 Bulletins.consent(c,true);draw()
                                 if(Bulletins.enabled(c))refresh()
-                            }.show()
+                            }.showShielded()
                     }
                 })
             }
@@ -812,13 +811,33 @@ class MainActivity: Activity() {
                 StrangerReminderService.setConsent(this,true)
                 if(!StrangerReminderService.connected())open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                 draw()
-            }.show()
+            }.showShielded()
     }
     private fun settingsPage()=with(body){
         val c=this@MainActivity
         line("Cài đặt",25,ink,true,0)
         section("Bảo vệ")
         group {
+            val description = label("",14,muted)
+            fun describe(on:Boolean) {
+                description.text = if(on) getString(R.string.screen_guard_on)
+                    else getString(R.string.screen_guard_off)
+            }
+            val guard = android.widget.Switch(c).apply {
+                text = getString(R.string.screen_guard_title)
+                isSingleLine = false
+                setTextColor(ink)
+                uthText(UthFont.MEDIUM)
+                minimumHeight = dp(48)
+                isChecked = GuardWindows.enabled(c)
+                describe(isChecked)
+                setOnCheckedChangeListener { _, on ->
+                    GuardWindows.setEnabled(c,on)
+                    describe(on)
+                }
+            }
+            attach(guard)
+            attach(description)
             row("Hướng dẫn sử dụng",R.drawable.v3_book,teal){guide()}
             if(monitor.picturesEnabled(c)){
                 row("Tắt quét ảnh, QR và tệp",R.drawable.v3_scan,teal){monitor.allowPictures(c,false);draw()}
@@ -827,7 +846,7 @@ class MainActivity: Activity() {
                 AlertDialog.Builder(c).setTitle("Tự kiểm tra khi có thông báo?")
                     .setMessage("Khi Zalo phát thông báo, AntiScam sẽ tự kiểm tra ảnh, mã QR và tệp mà Android cho phép đọc từ thông báo đó. Dữ liệu có thể riêng tư. Chỉ xử lý trên máy, không ghi lại tệp, ảnh hay nội dung. Không đọc thư viện ảnh hoặc cuộc trò chuyện.\n\nNếu chỉ có nhãn ảnh hoặc tệp, ứng dụng sẽ nhắc chưa quét được, không kết luận lừa đảo. Bạn có thể tắt bất kỳ lúc nào.")
                     .setNegativeButton("Để sau",null)
-                    .setPositiveButton("Đồng ý"){_,_->monitor.allowPictures(c,true);draw()}.show()
+                    .setPositiveButton("Đồng ý"){_,_->monitor.allowPictures(c,true);draw()}.showShielded()
             }
             val opted=StrangerReminderService.consent(c)
             val bound=StrangerReminderService.connected()
@@ -849,7 +868,7 @@ class MainActivity: Activity() {
                     "Sau khởi động lại, hãy mở khóa máy, mở app và kiểm tra trạng thái bảo vệ. Giới hạn pin của Android hoặc hãng máy có thể trì hoãn hoạt động nền và tải tin. Nếu gặp lỗi, xem mục Pin trong thông tin ứng dụng; chỉ điều chỉnh cho app khi cần, không tắt toàn bộ bảo vệ pin."
                 ).setPositiveButton("Đóng",null).setNeutralButton("Thông tin ứng dụng"){_,_->
                     open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))
-                }.show()
+                }.showShielded()
             }
 
             row("Quyền riêng tư",R.drawable.v3_lock,teal){
@@ -857,7 +876,7 @@ class MainActivity: Activity() {
                     "Bí danh và mật khẩu lưu dạng băm. Phiên duy trì đến khi đăng xuất. Không đồng bộ tài khoản.\n\n"+
                     "Khi bật bảo vệ, Android cho phép đọc thông báo kể cả ở nền. Chỉ xử lý bản xem trước Zalo cùng hồ sơ. Tên hiển thị chỉ dùng tạm, không xác minh danh tính. Tắt bảo vệ để dừng, thu hồi quyền trong Android.\n\n"+
                     "Không gửi tin hoặc mật khẩu ra ngoài. Trang Bộ Công an có thể nhận địa chỉ IP khi tải tin. Đăng xuất tắt lịch và bảo vệ. Bài công khai lưu chung trên máy. Tệp số đếm bạn xuất do bạn quản lý."
-                ).setPositiveButton("Đóng",null).show()
+                ).setPositiveButton("Đóng",null).showShielded()
             }
         }
         section("Kiểm tra hoạt động")
@@ -907,7 +926,7 @@ class MainActivity: Activity() {
             row("Xóa tài khoản trên máy",R.drawable.v3_trash,danger,true){
                 AlertDialog.Builder(c).setTitle("Xóa tài khoản đang dùng?")
                     .setMessage("Xóa thông tin đăng nhập và phiên của tài khoản này, tắt bảo vệ và lịch cập nhật. Không thể hoàn tác. Không ảnh hưởng tài khoản khác.")
-                    .setNegativeButton("Hủy",null).setPositiveButton("Xóa tài khoản"){_,_->endSession(true)}.show()
+                    .setNegativeButton("Hủy",null).setPositiveButton("Xóa tài khoản"){_,_->endSession(true)}.showShielded()
             }
         }
         section("Bảo vệ thiết bị")
@@ -919,7 +938,7 @@ class MainActivity: Activity() {
                 else AlertDialog.Builder(c).setTitle("Tự cập nhật khi có mạng?")
                     .setMessage("Tải bộ lọc từ GitHub khi pin không yếu. Không gửi tin nhắn, tệp hoặc địa chỉ bạn kiểm tra.")
                     .setNegativeButton("Để sau",null)
-                    .setPositiveButton("Bật"){_,_->ThreatIntel.periodic(c,true);draw()}.show()
+                    .setPositiveButton("Bật"){_,_->ThreatIntel.periodic(c,true);draw()}.showShielded()
             }
         }
     }
@@ -929,7 +948,7 @@ class MainActivity: Activity() {
             .setNegativeButton("Để sau",null).setPositiveButton("Đồng ý"){_,_->
                 monitor.update(this,true);draw()
                 if(!monitor.hasAccess(this))accessSettings() else if(!monitor.canPost(this))alerts()
-            }.show()
+            }.showShielded()
     }
     private fun open(i:Intent) { try{startActivity(i)}catch(_:RuntimeException){toast("Hãy mở Cài đặt Android để cấp quyền.")} }
     private fun accessSettings()=open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))

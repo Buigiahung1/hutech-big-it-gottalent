@@ -44,7 +44,6 @@ class AttachmentActivity:Activity(){
         AppColors.applyTo(this)
         super.onCreate(saved)
         GuardWindows.protect(this)
-        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         if(!Accounts.local(this).active()){
             startActivity(Intent(this,MainActivity::class.java))
             finish();return

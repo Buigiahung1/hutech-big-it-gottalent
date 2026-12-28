@@ -39,6 +39,8 @@ flowchart TD
 
 ### Ứng dụng dựa vào đâu để cảnh báo?
 
+**Screen Guard — hai chế độ màn hình:** Trong **Cài đặt → Bảo vệ**, bật hoặc tắt **Chống chụp & quay màn hình (Screen Guard)**. Mặc định bật `FLAG_SECURE` cho cửa sổ ứng dụng và hộp thoại; tắt để cho phép chụp, quay hoặc trình chiếu ứng dụng. Lựa chọn được lưu trên thiết bị và áp dụng ngay, không cần khởi động lại. Bật lại sau khi trình diễn nếu muốn bảo vệ nội dung; kết quả phụ thuộc khả năng của Android và thiết bị.
+
 | Thành phần | Tín hiệu và giới hạn |
 |---|---|
 | [Hybrid AI](zalo-app/src/main/java/com/uth/smsguard/HybridSecurityEngine.kt) | Quy tắc nhận diện yêu cầu nhạy cảm kết hợp với tín hiệu mô hình khi có trọng số tương ứng. **Spam không đồng nghĩa lừa đảo.** URL được phân tích mà không truy cập trang đích. |

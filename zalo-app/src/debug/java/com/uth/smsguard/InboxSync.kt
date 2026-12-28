@@ -48,8 +48,8 @@ internal class InboxSync(private val host:Activity) {
             .setAdapter(labels,null).setNegativeButton("Đóng",null).create()
         dialog=box
         box.setOnDismissListener { if(dialog===box)stop() }
+        box.window?.let(GuardWindows::protect)
         box.show()
-        box.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         box.listView.setOnItemClickListener { _,_,i,_ ->
             val kinds=SmsKind.values()
             editor=AlertDialog.Builder(host).setTitle("Sửa nhãn trong phiên")
@@ -57,7 +57,7 @@ internal class InboxSync(private val host:Activity) {
                     rows[i]=rows[i].first to kinds[j]
                     labels.clear()
                     labels.addAll(rows.map{it.first+" · "+it.second.label})
-                }.show()
+                }.showShielded()
         }
         Thread {
             val ok=try {
